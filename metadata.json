@@ -1,0 +1,6 @@
+{
+  "name": "tema93 — Фотопортфолио",
+  "description": "Статичное минималистичное портфолио фотографа tema93: галерея с лайтбоксом и EXIF, сетап Sony A300, статистика Unsplash и готовность к публикации на GitHub Pages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
