@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, RotateCcw, Upload } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { ContactModal } from './components/ContactModal';
 import { DeployGuide } from './components/DeployGuide';
 import { Header } from './components/Header';
@@ -60,10 +60,7 @@ function PhotoTile({ photo, onOpen }: PhotoTileProps) {
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-70 transition-opacity duration-200 group-hover:opacity-95" />
         <div className="absolute inset-x-0 bottom-0 p-5">
-          <p className="text-xs text-[#D4D4D8]">
-            {photo.dateLabel}
-            {photo.isLocalUpload ? ' · Ваш файл' : ''}
-          </p>
+          <p className="text-xs text-[#D4D4D8]">{photo.dateLabel}</p>
           <h3 className="mt-1 text-base font-semibold tracking-tight text-[#F4F3EF]">
             {photo.title}
           </h3>
@@ -74,73 +71,20 @@ function PhotoTile({ photo, onOpen }: PhotoTileProps) {
 }
 
 export default function App() {
-  const [photos, setPhotos] = useState<PhotoItem[]>(INITIAL_PHOTOS);
   const [activeFilter, setActiveFilter] = useState<FilterValue>('Все');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [heroError, setHeroError] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const objectUrlsRef = useRef<string[]>([]);
-
-  useEffect(() => {
-    const urls = objectUrlsRef.current;
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, []);
-
-  const hasLocalUploads = useMemo(
-    () => photos.some((item) => item.isLocalUpload),
-    [photos],
-  );
 
   const availableCategories = useMemo(() => {
-    const set = new Set(photos.map((item) => item.category));
+    const set = new Set(INITIAL_PHOTOS.map((item) => item.category));
     return FILTER_OPTIONS.filter((opt) => opt === 'Все' || set.has(opt));
-  }, [photos]);
+  }, []);
 
   const filteredPhotos = useMemo(() => {
-    if (activeFilter === 'Все') return photos;
-    return photos.filter((item) => item.category === activeFilter);
-  }, [photos, activeFilter]);
-
-  const handleLocalFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    if (files.length === 0) return;
-
-    const added: PhotoItem[] = files.map((file, index) => {
-      const url = URL.createObjectURL(file);
-      objectUrlsRef.current.push(url);
-      const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
-      return {
-        id: `local-${Date.now()}-${index}`,
-        title: cleanName || 'Без названия',
-        category: 'Стрит',
-        src: url,
-        aspectClass: 'aspect-[4/3]',
-        year: String(new Date().getFullYear()),
-        dateLabel: 'Локальный файл',
-        location: 'Предпросмотр в браузере',
-        camera: 'Sony A300',
-        lens: 'Локальный файл',
-        settings: 'Загружено прямо в браузере',
-        profile: 'RawTherapee',
-        isLocalUpload: true,
-      };
-    });
-
-    setPhotos((prev) => [...added, ...prev]);
-    setActiveFilter('Все');
-    event.target.value = '';
-  };
-
-  const handleResetDemo = () => {
-    objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    objectUrlsRef.current = [];
-    setPhotos(INITIAL_PHOTOS);
-    setActiveFilter('Все');
-    setLightboxIndex(null);
-  };
+    if (activeFilter === 'Все') return INITIAL_PHOTOS;
+    return INITIAL_PHOTOS.filter((item) => item.category === activeFilter);
+  }, [activeFilter]);
 
   return (
     <div id="top" className="min-h-screen bg-[#0A0A0B] text-[#F4F3EF]">
@@ -237,45 +181,14 @@ export default function App() {
         {/* Gallery Section */}
         <section id="gallery" className="border-t border-white/[0.08] py-16 md:py-24">
           <div className="mx-auto max-w-[1200px] px-6 md:px-10">
-            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-              <div>
-                <h2 className="text-3xl font-bold tracking-tight text-[#F4F3EF] md:text-4xl">
-                  Избранные кадры
-                </h2>
-                <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-[#A1A1AA]">
-                  21 отобранный снимок с Unsplash (@tema93) — от стрита и архитектуры до ч/б
-                  Зенита и минимализма. Нажми любой кадр, чтобы открыть лайтбокс с камерой и датой.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleLocalFiles}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#131316] px-4 py-2 text-xs font-medium text-[#F4F3EF] transition-colors hover:border-white/30 hover:bg-white/10 whitespace-nowrap cursor-pointer"
-                >
-                  <Upload className="h-3.5 w-3.5 text-[#E5A93B]" />
-                  <span>Примерить свои фото</span>
-                </button>
-                {hasLocalUploads && (
-                  <button
-                    type="button"
-                    onClick={handleResetDemo}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F3EF] whitespace-nowrap cursor-pointer"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Сбросить</span>
-                  </button>
-                )}
-              </div>
+            <div className="flex flex-col gap-2">
+              <h2 className="text-3xl font-bold tracking-tight text-[#F4F3EF] md:text-4xl">
+                Избранные кадры
+              </h2>
+              <p className="max-w-[58ch] text-sm leading-relaxed text-[#A1A1AA]">
+                21 отобранный снимок с Unsplash (@tema93) — от стрита и архитектуры до ч/б
+                Зенита и минимализма. Нажми любой кадр, чтобы открыть лайтбокс с камерой и датой.
+              </p>
             </div>
 
             {/* Category segmented control (shown once multiple categories exist) */}

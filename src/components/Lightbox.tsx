@@ -61,7 +61,6 @@ export function Lightbox({ photos, activeIndex, onClose, onNavigate }: LightboxP
           </h2>
           <p className="mt-0.5 text-xs text-[#A1A1AA]">
             {photo.category} · {photo.dateLabel} · {photo.location}
-            {photo.isLocalUpload ? ' · Локальный файл' : ''}
           </p>
         </div>
 

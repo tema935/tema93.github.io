@@ -17,7 +17,6 @@ export interface PhotoItem {
   lens: string;
   settings: string;
   profile: string;
-  isLocalUpload?: boolean;
 }
 
 export interface GearGroup {
